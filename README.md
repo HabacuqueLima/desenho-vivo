@@ -38,3 +38,7 @@ A aba **Mexer** exporta:
 
 - Funciona melhor com o personagem de frente, com braços e pernas afastados do corpo.
 - Animais de quatro patas ainda não têm esqueleto próprio.
+
+## Apoie
+
+Se você gosta do projeto: https://buymeacoffee.com/cafecanela
