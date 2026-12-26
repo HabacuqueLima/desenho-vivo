@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Desenho vivo</title>
+<meta name="claude:search" content="App que transforma um desenho de criança em personagem vetorial com articulações. Começa pedindo um desenho: a pessoa fotografa o papel ou desenha na própria tela com lápis, balde e borracha, ajusta traço e cores, posiciona as juntas, anima braços, pernas e cabeça e joga uma corrida com o personagem. Visual de papel e giz de cera sobre fundo amarelo. Também: vetorizador de desenhos, marionete 2D, criador de personagem.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffce2e,#231b57);--ink:light-dark(#221a52,#fff1c4);--card:light-dark(#fff,#33297a);--line:light-dark(#221a52,#8f83dd);--red:#d92b25;--on:light-dark(#221a52,#ffce2e);--onink:light-dark(#fff,#221a52)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,button,.btn{font-family:Grandstander,"Comic Sans MS",cursive}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.05;font-weight:800;margin:0}
+h2{font-size:21px;line-height:1.15;margin:0 0 6px;font-weight:800}
+p{margin:0 0 12px;max-width:60ch}
+button,.btn{font-weight:600;font-size:16px;min-height:44px;padding:9px 16px 6px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.main{background:var(--red);border-color:var(--red);color:#fff}
+button[aria-pressed=true],button[aria-selected=true]{background:var(--on);border-color:var(--on);color:var(--onink)}
+:focus-visible,.btn:focus-within{outline:3px solid var(--red);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{max-width:1160px;margin:auto;padding:16px 16px 40px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+nav button{padding:9px 2px 6px;font-size:clamp(13px,3.7vw,16px)}
+.stage{position:relative;height:min(60svh,125vw);min-height:330px;background:#fffdf6;border-radius:6px;box-shadow:0 5px 0 #0002}
+.stage::before{content:"";position:absolute;top:-9px;left:50%;width:92px;height:24px;margin-left:-46px;background:#7cc8f2;opacity:.85;transform:rotate(-2deg);z-index:2}
+#cv{width:100%;height:100%;display:block;border-radius:6px;touch-action:none}
+#busy,#over{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;color:#221a52;background:#fffdf6d9;padding:20px;border-radius:6px;z-index:1}
+#busy{font:800 24px Grandstander,cursive}
+#over p{margin:0;max-width:30ch}
+@media(min-width:860px){.app{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);column-gap:32px;padding-top:28px}header,nav{grid-column:1/-1}.stage{height:min(74svh,680px)}}
+</style>
+<main class="app">
+<header><h1>Desenho vivo</h1><button id="new" class="main" hidden>Trocar desenho</button></header>
+<nav role="tablist" id="tabs" hidden>
+<button role="tab" data-t="foto">Foto</button><button role="tab" data-t="traco">Traço</button><button role="tab" data-t="juntas">Juntas</button><button role="tab" data-t="mexer">Mexer</button><button role="tab" data-t="jogar">Jogar</button>
+</nav>
+<div class="stage"><canvas id="cv" aria-label="Área do desenho"></canvas>
+<style>
+#ini{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:10px;padding:84px 20px 18px;color:#221a52;text-align:center}
+#ini h2{font-size:clamp(25px,6.6vw,34px);line-height:1.08;margin-bottom:6px;max-width:18ch}
+.stage:has(#ini:not([hidden])){min-height:440px}
+#ini button,#ini .btn{width:min(100%,290px);min-height:54px;background:#fff;color:#221a52;border-color:#221a52;font-size:18px}
+#ini .main{background:var(--red);color:#fff;border-color:var(--red)}
+#ini #cont{min-height:44px;border:0;background:none;font-size:16px;text-decoration:underline;text-underline-offset:4px}
+</style>
+<div id="ini"><h2>Qual desenho vai ganhar vida?</h2><button id="dr" class="main">Desenhar na tela</button><label class="btn">Tirar foto<input id="cam" type="file" accept="image/*" capture="environment"></label><label class="btn">Escolher imagem<input id="gal" type="file" accept="image/*"></label><button id="cont" hidden>Continuar com o último</button></div>
+<div id="busy" hidden>Redesenhando…</div>
+<div id="over" hidden><h2 id="ot">Corrida das borrachas</h2><p id="op"></p><button id="play" class="main">Jogar</button></div></div>
+<style>
+.panel section>*:last-child{margin-bottom:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) auto;margin-bottom:8px}
+.sl input{grid-column:1/-1;width:100%;height:32px;accent-color:var(--red);margin:0}
+.sl output{font-weight:700}
+.btn{position:relative;overflow:hidden}.btn input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.note{font-size:14px}
+</style>
+<div class="panel">
+<p id="msg" role="status" class="note" hidden></p>
+<section data-p="inicio"><p style="margin-bottom:6px">Sem desenho por perto? Teste com um exemplo:</p><div class="row" id="sam"></div>
+<p class="note">Nada é enviado: o desenho é processado e guardado só neste aparelho.</p></section>
+<section data-p="foto" hidden><h2>Enquadre só o personagem</h2><p>Puxe os cantos para deixar mesa, sol e outros desenhos de fora. Papel branco e luz por igual ajudam muito.</p>
+<div class="row"><button id="go" class="main">Transformar</button></div></section>
+<style>
+#sw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:12px}
+#sw button{padding:0;border-color:#221a5255}
+#sw button[aria-pressed=true]{background:var(--c);border:4px solid var(--ink);box-shadow:inset 0 0 0 3px var(--bg)}
+#sw button{background:var(--c)}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}
+.tools button{padding-inline:4px}
+#sz i{display:block;background:currentColor;border-radius:9px;width:56%}
+</style>
+<section data-p="desenhar" hidden>
+<div class="tools" id="tl"><button data-k="pen">Lápis</button><button data-k="fill">Balde</button><button data-k="era">Borracha</button></div>
+<div id="sw" role="group" aria-label="Cores"></div>
+<div class="tools" id="sz" role="group" aria-label="Espessura do traço"><button data-w="8" aria-label="Traço fino"><i style="height:3px"></i></button><button data-w="17" aria-label="Traço médio"><i style="height:7px"></i></button><button data-w="36" aria-label="Traço grosso"><i style="height:14px"></i></button></div>
+<div class="tools"><button id="du">Desfazer</button><button id="dd">Refazer</button><button id="dc">Limpar</button></div>
+<div class="row"><button id="dok" class="main" style="flex:1">Dar vida ao desenho</button></div>
+<p class="note">Desenhe o corpo inteiro, de frente, com braços e pernas afastados do corpo. O rascunho fica guardado neste aparelho.</p></section>
+<section data-p="traco" hidden><h2>Quanto mexer no original</h2><div id="sls"></div>
+<div class="row"><button id="cmp" aria-pressed="false">Ver original</button><button id="rst">Restaurar</button><button class="main" data-go="juntas">Marcar juntas</button></div></section>
+<section data-p="juntas" hidden><h2>Confira as juntas</h2><p>Os pontos foram colocados automaticamente. Arraste os que caíram fora do lugar: é isso que define onde o personagem dobra.</p>
+<div class="row"><button id="undo">Desfazer</button><button id="auto">Detectar de novo</button><button class="main" data-go="mexer">Dar vida</button></div></section>
+<section data-p="mexer" hidden><h2>Puxe a mão, o pé ou a cabeça</h2><p id="exm"></p><div class="row" id="ans"></div>
+<div class="row"><button class="main" data-go="jogar">Jogar com ele</button></div>
+<div id="exp" hidden><h2>Levar para outro jogo</h2><div class="row"><button id="xp">Folha de sprites (PNG)</button><button id="xj">Mapa dos quadros (JSON)</button><button id="xs">Desenho (SVG)</button></div></div></section>
+<section data-p="jogar" hidden><h2>Corrida das borrachas</h2><p>Toque na tela para pular; toque de novo no ar para o segundo pulo. No teclado, use espaço. Pegue os gizes e fuja das borrachas.</p><p><b id="best"></b></p></section>
+</div>
+</main>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body></html>
