@@ -41,4 +41,4 @@ A aba **Mexer** exporta:
 
 ## Apoie
 
-Se você gosta do projeto: https://buymeacoffee.com/cafecanela
+Se você gosta do projeto: https://buymeacoffee.com/habacuque
