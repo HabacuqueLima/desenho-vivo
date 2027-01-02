@@ -2,7 +2,14 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<!-- Sem zoom acidental: a palma da mão na tela vale como pinça no iPhone e ampliava a página, às vezes sem volta. -->
+<style>:where(:not(input[type=range])){touch-action:pan-x pan-y}</style>
+<script>(()=>{const vv=window.visualViewport,amp=()=>vv&&vv.scale>1.02,meta=document.querySelector('meta[name=viewport]'),base=meta.content;let volta=0;
+for(const t of ['gesturestart','gesturechange','gestureend'])document.addEventListener(t,e=>{if(!amp())e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1&&e.cancelable&&!amp())e.preventDefault()},{passive:false});
+// se mesmo assim ampliar, volta sozinho ao tamanho normal
+if(vv)vv.addEventListener('resize',()=>{clearTimeout(volta);if(amp())volta=setTimeout(()=>{if(!amp())return;meta.content='width=device-width,initial-scale=1.001,minimum-scale=1,maximum-scale=1.001';setTimeout(()=>{meta.content=base},120)},450)})})()</script>
 <title>Desenho vivo</title>
 <meta name="claude:search" content="App que transforma um desenho de criança em personagem vetorial com articulações. Começa pedindo um desenho: a pessoa fotografa o papel ou desenha na própria tela com lápis, balde e borracha, ajusta traço e cores, posiciona as juntas, anima braços, pernas e cabeça e joga uma corrida com o personagem. Visual de papel e giz de cera sobre fundo amarelo. Também: vetorizador de desenhos, marionete 2D, criador de personagem.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
